@@ -4,8 +4,13 @@ import React, { Component } from 'react';
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSedneM-ImrTrMm92VgBKOThjvEsf2Jq95HiesN7pxh_8wWg-w/';
 const ENTRY = { bot: 'entry.1736849516', server: 'entry.1282692316', user: 'entry.1722619971', feedback: 'entry.1440311554', email: 'entry.1213316943' };
 
-export const feedbackFields = ({ user, feedback, email }) => {
-  const params = new URLSearchParams({ [ENTRY.bot]: 'D1-C3 (dice site)', [ENTRY.server]: 'dice.skyjedi.com', [ENTRY.user]: user || 'Not given' });
+//a dev machine, dev port or test site: its posts carry [test] so the Foundry files them apart from real feedback
+export const isTestPage = (loc = window.location) =>
+  /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(loc.hostname) || /^test\./.test(loc.hostname) ||
+  /^(3000|3001|4173|5000|5173|8000|8080|8787|9000)$/.test(loc.port);
+
+export const feedbackFields = ({ user, feedback, email, test }) => {
+  const params = new URLSearchParams({ [ENTRY.bot]: 'D1-C3 (dice site)', [ENTRY.server]: 'dice.skyjedi.com', [ENTRY.user]: `${test ? '[test] ' : ''}${user || 'Not given'}` });
   if (feedback !== undefined) params.set(ENTRY.feedback, feedback);
   if (email) params.set(ENTRY.email, email);
   return params;
@@ -49,7 +54,7 @@ class Feedback extends Component {
 
   send = async (event) => {
     event.preventDefault();
-    const answers = { user: this.props.getUser(), feedback: this.fields.feedback.value.trim(), email: this.fields.email.value.trim() };
+    const answers = { user: this.props.getUser(), feedback: this.fields.feedback.value.trim(), email: this.fields.email.value.trim(), test: isTestPage() };
     if (!answers.feedback) return;
     this.setState({ status: 'sending' });
     try {

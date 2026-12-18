@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import Feedback, { feedbackFields, feedbackUrl } from './Feedback';
+import Feedback, { feedbackFields, feedbackUrl, isTestPage } from './Feedback';
 
 describe('the pop-up', () => {
   let box, root, onClose;
@@ -113,6 +113,13 @@ it('fills the same form fields the bots use', () => {
   expect(params.get('entry.1722619971')).toBe('Luke');
   expect(params.get('entry.1440311554')).toBe('Great & fast');
   expect(params.get('entry.1213316943')).toBe('a@b.c');
+});
+
+it('tags the Username [test] on a dev machine or test site only', () => {
+  expect(feedbackFields({ user: 'Luke', feedback: 'x', test: true }).get('entry.1722619971')).toBe('[test] Luke');
+  expect(isTestPage({ hostname: 'localhost', port: '3000' })).toBe(true);
+  expect(isTestPage({ hostname: 'test.skyj.io', port: '' })).toBe(true);
+  expect(isTestPage({ hostname: 'dice.skyjedi.com', port: '' })).toBe(false);
 });
 
 it('leaves a blank email out and names a missing user', () => {
